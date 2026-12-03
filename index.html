@@ -1,0 +1,1378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Soteria — Lighting the Way Out | Smart PoE Fire Evacuation</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Inter Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                    },
+                    colors: {
+                        soteria: {
+                            red: '#B8122A',
+                            redHover: '#8F0D20',
+                            redTint: '#FDF2F4',
+                            charcoal: '#141414',
+                            surface: '#F5F5F7',
+                        },
+                        status: {
+                            safe: '#16A34A',
+                            danger: '#DC2626',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Smooth page transition */
+        .page-section {
+            animation: pageFadeIn 0.35s ease-out;
+        }
+        @keyframes pageFadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Active navigation indicator */
+        .nav-link {
+            position: relative;
+        }
+        .nav-link.active {
+            color: #B8122A;
+            font-weight: 600;
+        }
+        .nav-link.active::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 100%;
+            height: 2.5px;
+            background-color: #B8122A;
+            border-radius: 2px;
+        }
+
+        /* Subtle dot grid background */
+        .bg-grid-pattern {
+            background-color: #ffffff;
+            background-image: radial-gradient(#e5e7eb 1px, transparent 1px);
+            background-size: 22px 22px;
+        }
+
+        /* LED glow animations for the interactive PoE demo */
+        .led-glow-green {
+            filter: drop-shadow(0 0 6px rgba(22, 163, 74, 0.85));
+            transition: all 0.3s ease;
+        }
+        .led-glow-red {
+            filter: drop-shadow(0 0 7px rgba(220, 38, 38, 0.9));
+            animation: pulseHazard 1.4s infinite ease-in-out;
+            transition: all 0.3s ease;
+        }
+        @keyframes pulseHazard {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.55; }
+        }
+
+        /* Custom range slider styling */
+        input[type="range"].soteria-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 8px;
+            border-radius: 9999px;
+            background: #e5e7eb;
+            outline: none;
+        }
+        input[type="range"].soteria-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #B8122A;
+            cursor: pointer;
+            border: 3px solid #ffffff;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+        }
+        input[type="range"].soteria-slider::-moz-range-thumb {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #B8122A;
+            cursor: pointer;
+            border: 3px solid #ffffff;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+        }
+    </style>
+</head>
+<body class="font-sans text-soteria-charcoal bg-white antialiased flex flex-col min-h-screen overflow-x-hidden">
+
+    <!-- ==================== HEADER & UTILITY BAR ==================== -->
+    <header class="bg-white shadow-sm sticky top-0 z-50 border-b border-gray-200">
+        <!-- ADT-Style Top Utility Bar -->
+        <div class="bg-soteria-charcoal text-gray-300 text-xs py-2">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center gap-1">
+                <div class="flex items-center space-x-2 font-medium tracking-wide">
+                    <span class="text-white font-bold">ILLINOIS TECH</span>
+                    <span class="text-soteria-red">|</span>
+                    <span>IPRO 497-615</span>
+                    <span class="text-gray-500 hidden sm:inline">|</span>
+                    <span class="hidden sm:inline text-gray-400">Power Over Ethernet – Fall 2026</span>
+                </div>
+                <div class="flex items-center space-x-5">
+                    <button onclick="navigate('contact')" class="hover:text-white transition-colors flex items-center gap-1.5">
+                        <i class="fas fa-calendar-check text-soteria-red"></i> Request a Demo
+                    </button>
+                    <button onclick="navigate('about')" class="hover:text-white transition-colors flex items-center gap-1.5">
+                        <i class="fas fa-handshake text-soteria-red"></i> Advisor Network
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Sticky Navigation Bar -->
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <!-- Custom Soteria Inline SVG Logo -->
+                <button onclick="navigate('home')" class="flex items-center text-left focus:outline-none group" aria-label="Soteria Home">
+                    <svg class="h-12 w-auto" viewBox="0 0 235 58" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <!-- Stylized Crimson Geometric 'S' with Directional Arrowheads -->
+                        <path d="M40 12H16V29H36V46H12" stroke="#B8122A" stroke-width="5.5" stroke-linecap="square" stroke-linejoin="miter"/>
+                        <!-- Top-right subtle arrow accent -->
+                        <path d="M36 6L44 12L36 18" fill="#B8122A"/>
+                        <!-- Bottom-left prominent evacuation arrowhead -->
+                        <path d="M16 40L6 46L16 52" fill="#B8122A"/>
+                        <!-- SOTERIA Wordmark -->
+                        <text x="54" y="32" font-family="Inter, sans-serif" font-weight="800" font-size="28" letter-spacing="1.8" fill="#141414">SOTERIA</text>
+                        <!-- Subtitle -->
+                        <text x="55" y="48" font-family="Inter, sans-serif" font-weight="600" font-size="9.5" letter-spacing="2.4" fill="#52525B">LIGHTING THE WAY OUT</text>
+                    </svg>
+                </button>
+
+                <!-- Desktop Navigation Links -->
+                <nav class="hidden lg:flex items-center space-x-7" id="desktop-menu">
+                    <button onclick="navigate('home')" data-page="home" class="nav-link active text-sm text-gray-700 hover:text-soteria-red py-2 transition-colors">
+                        Home
+                    </button>
+                    <button onclick="navigate('how-it-works')" data-page="how-it-works" class="nav-link text-sm text-gray-700 hover:text-soteria-red py-2 transition-colors">
+                        How It Works
+                    </button>
+                    <button onclick="navigate('compliance')" data-page="compliance" class="nav-link text-sm text-gray-700 hover:text-soteria-red py-2 transition-colors">
+                        Compliance &amp; Specs
+                    </button>
+                    <button onclick="navigate('about')" data-page="about" class="nav-link text-sm text-gray-700 hover:text-soteria-red py-2 transition-colors">
+                        About &amp; Team
+                    </button>
+                    <button onclick="navigate('contact')" data-page="contact" class="bg-soteria-red hover:bg-soteria-redHover text-white px-6 py-2.5 rounded-full text-sm font-semibold shadow-md transition-all transform hover:-translate-y-0.5">
+                        Contact Us
+                    </button>
+                </nav>
+
+                <!-- Mobile Menu Toggle -->
+                <div class="lg:hidden flex items-center">
+                    <button id="mobile-menu-btn" class="p-3 rounded-lg text-gray-700 hover:text-soteria-red hover:bg-soteria-redTint focus:outline-none" aria-label="Toggle Menu">
+                        <i class="fas fa-bars text-2xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Dropdown Navigation -->
+        <div id="mobile-menu" class="hidden lg:hidden bg-white border-t border-gray-200 shadow-lg">
+            <div class="px-4 pt-3 pb-4 space-y-2">
+                <button onclick="navigate('home', true)" data-mobile-page="home" class="mobile-nav-link w-full text-left block px-4 py-3 rounded-lg text-base font-semibold text-soteria-red bg-soteria-redTint">Home</button>
+                <button onclick="navigate('how-it-works', true)" data-mobile-page="how-it-works" class="mobile-nav-link w-full text-left block px-4 py-3 rounded-lg text-base font-medium text-gray-700 hover:bg-gray-100">How It Works</button>
+                <button onclick="navigate('compliance', true)" data-mobile-page="compliance" class="mobile-nav-link w-full text-left block px-4 py-3 rounded-lg text-base font-medium text-gray-700 hover:bg-gray-100">Compliance &amp; Specs</button>
+                <button onclick="navigate('about', true)" data-mobile-page="about" class="mobile-nav-link w-full text-left block px-4 py-3 rounded-lg text-base font-medium text-gray-700 hover:bg-gray-100">About &amp; Team</button>
+                <button onclick="navigate('contact', true)" data-mobile-page="contact" class="w-full text-center block px-4 py-3 rounded-lg text-base font-semibold text-white bg-soteria-red hover:bg-soteria-redHover mt-2">Contact Us</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== MAIN CONTENT ==================== -->
+    <main class="flex-grow">
+
+        <!-- ======================================================== -->
+        <!-- PAGE 1: HOME                                             -->
+        <!-- ======================================================== -->
+        <section id="home" class="page-section">
+            <!-- Split 2-Column Hero -->
+            <div class="bg-white border-b border-gray-200">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-20">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+                        <!-- Left Column: Copy & CTAs -->
+                        <div class="lg:col-span-6 space-y-6">
+                            <div class="inline-flex items-center px-3 py-1.5 rounded-full bg-soteria-redTint border border-red-200 text-soteria-red text-xs font-bold tracking-wider uppercase">
+                                <span class="w-2 h-2 rounded-full bg-soteria-red mr-2 animate-pulse"></span>
+                                Power Over Ethernet &bull; Smart Evacuation
+                            </div>
+                            <h1 class="text-4xl sm:text-5xl font-extrabold text-soteria-charcoal tracking-tight leading-tight">
+                                Smarter, Simpler <span class="text-soteria-red">Fire Evacuation</span> Guidance
+                            </h1>
+                            <p class="text-base sm:text-lg text-gray-600 leading-relaxed">
+                                <strong class="text-soteria-charcoal">How can we make emergency evacuation guidance more responsive, reliable, and safer for building occupants?</strong>
+                                Soteria uses Power over Ethernet (PoE) sensors and dynamic LED routing to guide occupants safely away from fire and smoke in real time.
+                            </p>
+                            <div class="flex flex-col sm:flex-row gap-4 pt-2">
+                                <button onclick="navigate('contact')" class="px-8 py-4 rounded-full bg-soteria-red hover:bg-soteria-redHover text-white font-semibold text-base shadow-lg transition-all transform hover:-translate-y-0.5 flex items-center justify-center gap-2">
+                                    Request a Demo <i class="fas fa-arrow-right text-sm"></i>
+                                </button>
+                                <button onclick="navigate('compliance')" class="px-8 py-4 rounded-full bg-white hover:bg-soteria-surface text-soteria-charcoal border-2 border-gray-300 hover:border-soteria-charcoal font-semibold text-base transition-all flex items-center justify-center gap-2">
+                                    See Specs &rarr;
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Right Column: Interactive PoE Evacuation Demo Card -->
+                        <div class="lg:col-span-6">
+                            <div class="bg-soteria-surface rounded-2xl border border-gray-200 shadow-xl overflow-hidden">
+                                <!-- Demo Top Bar -->
+                                <div class="bg-soteria-charcoal text-white px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
+                                    <div class="flex items-center gap-2 text-xs font-semibold tracking-wider uppercase">
+                                        <i class="fas fa-microchip text-soteria-red"></i>
+                                        <span>Live PoE Evacuation Simulator</span>
+                                    </div>
+                                    <span id="sim-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-green-600/20 text-green-400 border border-green-500/40">
+                                        NORMAL STANDBY
+                                    </span>
+                                </div>
+
+                                <!-- Simulation Mode Controls -->
+                                <div class="p-4 bg-white border-b border-gray-200 flex flex-wrap gap-2">
+                                    <button onclick="setSimMode('normal')" id="btn-sim-normal" class="sim-btn flex-1 min-w-[110px] px-3 py-2.5 rounded-lg text-xs font-semibold border transition-all bg-soteria-charcoal text-white border-soteria-charcoal">
+                                        <i class="fas fa-check-circle mr-1 text-green-400"></i> Normal Mode
+                                    </button>
+                                    <button onclick="setSimMode('roomA')" id="btn-sim-roomA" class="sim-btn flex-1 min-w-[130px] px-3 py-2.5 rounded-lg text-xs font-semibold border transition-all bg-white text-gray-700 border-gray-300 hover:border-soteria-red hover:text-soteria-red">
+                                        <i class="fas fa-fire mr-1 text-status-danger"></i> Trigger Fire in Room A
+                                    </button>
+                                    <button onclick="setSimMode('hallB')" id="btn-sim-hallB" class="sim-btn flex-1 min-w-[140px] px-3 py-2.5 rounded-lg text-xs font-semibold border transition-all bg-white text-gray-700 border-gray-300 hover:border-soteria-red hover:text-soteria-red">
+                                        <i class="fas fa-smog mr-1 text-status-danger"></i> Trigger Smoke in Hallway 2
+                                    </button>
+                                </div>
+
+                                <!-- Interactive Floor Plan SVG -->
+                                <div class="p-4 bg-grid-pattern">
+                                    <svg viewBox="0 0 540 250" class="w-full h-auto rounded-xl bg-white border border-gray-200 shadow-inner" xmlns="http://www.w3.org/2000/svg">
+                                        <!-- Building Outer Wall -->
+                                        <rect x="20" y="20" width="500" height="210" rx="8" fill="#FAFAFA" stroke="#141414" stroke-width="3"/>
+
+                                        <!-- Room A (Top Left) -->
+                                        <rect id="fp-roomA" x="20" y="20" width="165" height="95" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="2"/>
+                                        <text x="102" y="55" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="13" fill="#141414">ROOM A</text>
+                                        <text id="fp-roomA-sub" x="102" y="73" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" fill="#6B7280">Temp1-1 / IR Node</text>
+                                        <!-- Hazard Icon Room A (hidden by default) -->
+                                        <g id="fp-hazard-roomA" class="hidden">
+                                            <circle cx="102" cy="94" r="12" fill="#DC2626"/>
+                                            <text x="102" y="98" text-anchor="middle" font-family="Inter, sans-serif" font-weight="800" font-size="12" fill="#FFFFFF">!</text>
+                                        </g>
+
+                                        <!-- Room B / Utility (Top Right) -->
+                                        <rect x="185" y="20" width="335" height="95" fill="#F9FAFB" stroke="#9CA3AF" stroke-width="2"/>
+                                        <text x="352" y="65" text-anchor="middle" font-family="Inter, sans-serif" font-weight="600" font-size="12" fill="#6B7280">OFFICE WING / CLASSROOMS</text>
+                                        <text x="352" y="83" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" fill="#9CA3AF">Connected via Cat 6 PoE Star Topology</text>
+
+                                        <!-- Main Corridor (Hallway 1, 2, 3) -->
+                                        <rect x="20" y="115" width="500" height="115" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="1.5"/>
+
+                                        <!-- Hallway Dividers (dashed) -->
+                                        <line x1="185" y1="115" x2="185" y2="230" stroke="#E5E7EB" stroke-dasharray="4 4" stroke-width="1.5"/>
+                                        <line x1="355" y1="115" x2="355" y2="230" stroke="#E5E7EB" stroke-dasharray="4 4" stroke-width="1.5"/>
+
+                                        <!-- Hallway Labels -->
+                                        <text x="102" y="140" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="11" fill="#374151">HALLWAY 1</text>
+                                        <text x="270" y="140" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="11" fill="#374151">HALLWAY 2</text>
+                                        <text x="437" y="140" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="11" fill="#374151">HALLWAY 3</text>
+
+                                        <!-- Hazard Icon Hallway 2 (hidden by default) -->
+                                        <g id="fp-hazard-hallB" class="hidden">
+                                            <circle cx="270" cy="198" r="12" fill="#DC2626"/>
+                                            <text x="270" y="202" text-anchor="middle" font-family="Inter, sans-serif" font-weight="800" font-size="12" fill="#FFFFFF">!</text>
+                                        </g>
+
+                                        <!-- PoE LED Strip Fixtures -->
+                                        <rect id="led-h1" x="55" y="160" width="95" height="14" rx="7" fill="#16A34A" class="led-glow-green"/>
+                                        <rect id="led-h2" x="222" y="160" width="95" height="14" rx="7" fill="#16A34A" class="led-glow-green"/>
+                                        <rect id="led-h3" x="390" y="160" width="95" height="14" rx="7" fill="#16A34A" class="led-glow-green"/>
+
+                                        <!-- Directional Arrows on LED Strips -->
+                                        <text id="arrow-h1" x="102" y="171" text-anchor="middle" font-family="Inter, sans-serif" font-weight="800" font-size="11" fill="#FFFFFF">&larr; EXIT</text>
+                                        <text id="arrow-h2" x="270" y="171" text-anchor="middle" font-family="Inter, sans-serif" font-weight="800" font-size="11" fill="#FFFFFF">&larr; &rarr;</text>
+                                        <text id="arrow-h3" x="437" y="171" text-anchor="middle" font-family="Inter, sans-serif" font-weight="800" font-size="11" fill="#FFFFFF">EXIT &rarr;</text>
+
+                                        <!-- Exit West -->
+                                        <rect id="exit-west-box" x="4" y="148" width="32" height="38" rx="4" fill="#16A34A"/>
+                                        <text x="20" y="164" text-anchor="middle" font-family="Inter, sans-serif" font-weight="800" font-size="8" fill="#FFFFFF">EXIT</text>
+                                        <text x="20" y="176" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="7" fill="#DCFCE7">WEST</text>
+
+                                        <!-- Exit East -->
+                                        <rect id="exit-east-box" x="504" y="148" width="32" height="38" rx="4" fill="#16A34A"/>
+                                        <text x="520" y="164" text-anchor="middle" font-family="Inter, sans-serif" font-weight="800" font-size="8" fill="#FFFFFF">EXIT</text>
+                                        <text x="520" y="176" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="7" fill="#DCFCE7">EAST</text>
+                                    </svg>
+                                </div>
+
+                                <!-- Raspberry Pi 5 Live Telemetry Readout -->
+                                <div class="px-5 py-4 bg-white border-t border-gray-200">
+                                    <div class="flex items-center justify-between text-xs text-gray-500 mb-2">
+                                        <span class="font-semibold text-soteria-charcoal"><i class="fas fa-server text-soteria-red mr-1.5"></i>Raspberry Pi 5 Central Hub Telemetry</span>
+                                        <span id="sim-route-msg" class="font-semibold text-status-safe">All exits clear — standard illumination</span>
+                                    </div>
+                                    <div class="grid grid-cols-3 gap-2 text-center font-mono text-xs">
+                                        <div class="bg-soteria-surface rounded-lg p-2 border border-gray-200">
+                                            <div class="text-gray-500 text-[10px]">Temp1-1 (IR)</div>
+                                            <div id="tel-temp" class="font-bold text-soteria-charcoal mt-0.5">72&deg;F (OK)</div>
+                                        </div>
+                                        <div class="bg-soteria-surface rounded-lg p-2 border border-gray-200">
+                                            <div class="text-gray-500 text-[10px]">Smoke1-1</div>
+                                            <div id="tel-smoke" class="font-bold text-soteria-charcoal mt-0.5">12 ppm (OK)</div>
+                                        </div>
+                                        <div class="bg-soteria-surface rounded-lg p-2 border border-gray-200">
+                                            <div class="text-gray-500 text-[10px]">Humid1-1</div>
+                                            <div id="tel-humid" class="font-bold text-soteria-charcoal mt-0.5">44% RH</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4-Column Objectives Strip (ADT-Style Feature Bar) -->
+            <div class="bg-soteria-surface py-14 border-b border-gray-200">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="text-center mb-10">
+                        <span class="text-soteria-red font-bold text-xs tracking-widest uppercase">Core Objectives</span>
+                        <h2 class="mt-1 text-2xl sm:text-3xl font-extrabold text-soteria-charcoal">Designed for High-Pressure Emergencies</h2>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                        <!-- Objective 1 -->
+                        <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm hover:border-soteria-red transition-colors">
+                            <div class="w-12 h-12 rounded-lg bg-soteria-redTint text-soteria-red flex items-center justify-center text-xl mb-4">
+                                <i class="fas fa-route"></i>
+                            </div>
+                            <h3 class="font-bold text-base text-soteria-charcoal mb-2">Provide Dynamic Routes</h3>
+                            <p class="text-sm text-gray-600 leading-relaxed">Adjust evacuation directions in real time based on the location of hazards and blocked exits.</p>
+                        </div>
+                        <!-- Objective 2 -->
+                        <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm hover:border-soteria-red transition-colors">
+                            <div class="w-12 h-12 rounded-lg bg-soteria-redTint text-soteria-red flex items-center justify-center text-xl mb-4">
+                                <i class="fas fa-compass"></i>
+                            </div>
+                            <h3 class="font-bold text-base text-soteria-charcoal mb-2">Improve Decision-Making</h3>
+                            <p class="text-sm text-gray-600 leading-relaxed">Help occupants quickly identify safer evacuation paths during high-pressure situations.</p>
+                        </div>
+                        <!-- Objective 3 -->
+                        <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm hover:border-soteria-red transition-colors">
+                            <div class="w-12 h-12 rounded-lg bg-soteria-redTint text-soteria-red flex items-center justify-center text-xl mb-4">
+                                <i class="fas fa-building-circle-check"></i>
+                            </div>
+                            <h3 class="font-bold text-base text-soteria-charcoal mb-2">Support Building Integration</h3>
+                            <p class="text-sm text-gray-600 leading-relaxed">Designed to be retrofitted into existing buildings or incorporated cleanly into new construction.</p>
+                        </div>
+                        <!-- Objective 4 -->
+                        <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm hover:border-soteria-red transition-colors">
+                            <div class="w-12 h-12 rounded-lg bg-soteria-redTint text-soteria-red flex items-center justify-center text-xl mb-4">
+                                <i class="fas fa-user-shield"></i>
+                            </div>
+                            <h3 class="font-bold text-base text-soteria-charcoal mb-2">Enhance Occupant Safety</h3>
+                            <p class="text-sm text-gray-600 leading-relaxed">Reduce uncertainty and improve the overall effectiveness of emergency evacuation guidance.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Comparison Section -->
+            <div class="bg-white py-16 sm:py-20">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="text-center mb-12">
+                        <span class="text-soteria-red font-bold text-xs tracking-widest uppercase">The Soteria Advantage</span>
+                        <h2 class="mt-2 text-3xl font-extrabold text-soteria-charcoal">Traditional Alarms vs. Soteria PoE</h2>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-5xl mx-auto">
+                        <!-- Traditional Alarms -->
+                        <div class="bg-soteria-surface rounded-2xl border border-gray-200 border-t-4 border-t-status-danger p-8">
+                            <div class="flex items-center gap-3 mb-6">
+                                <span class="w-10 h-10 rounded-full bg-red-100 text-status-danger flex items-center justify-center font-bold">!</span>
+                                <h3 class="text-xl font-bold text-soteria-charcoal">[!] Traditional Alarms</h3>
+                            </div>
+                            <ul class="space-y-4 text-sm sm:text-base text-gray-700">
+                                <li class="flex items-start gap-3">
+                                    <i class="fas fa-times-circle text-status-danger mt-1"></i>
+                                    <span>High panic with zero real-time navigation or exit-status information</span>
+                                </li>
+                                <li class="flex items-start gap-3">
+                                    <i class="fas fa-times-circle text-status-danger mt-1"></i>
+                                    <span>2-minute critical escape window wasted on hesitation</span>
+                                </li>
+                                <li class="flex items-start gap-3">
+                                    <i class="fas fa-times-circle text-status-danger mt-1"></i>
+                                    <span>Slower, uncoordinated evacuations during smoke-related incidents</span>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <!-- Soteria PoE System -->
+                        <div class="bg-white rounded-2xl border border-gray-200 border-t-4 border-t-status-safe p-8 shadow-lg">
+                            <div class="flex items-center gap-3 mb-6">
+                                <span class="w-10 h-10 rounded-full bg-green-100 text-status-safe flex items-center justify-center font-bold"><i class="fas fa-check"></i></span>
+                                <h3 class="text-xl font-bold text-soteria-charcoal">[&check;] Soteria PoE System</h3>
+                            </div>
+                            <ul class="space-y-4 text-sm sm:text-base text-gray-800 font-medium">
+                                <li class="flex items-start gap-3">
+                                    <i class="fas fa-check-circle text-status-safe mt-1"></i>
+                                    <span>Dynamic Green / Red LED directional lighting away from hazards</span>
+                                </li>
+                                <li class="flex items-start gap-3">
+                                    <i class="fas fa-check-circle text-status-safe mt-1"></i>
+                                    <span>Star-topology PoE network powered by a central Raspberry Pi 5 hub</span>
+                                </li>
+                                <li class="flex items-start gap-3">
+                                    <i class="fas fa-check-circle text-status-safe mt-1"></i>
+                                    <span>Standalone supplemental life-safety focus without firebox interference</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Built for Your Building -->
+            <div class="bg-soteria-surface py-16 border-t border-gray-200">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="text-center mb-12">
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-soteria-charcoal">Built for Your Building</h2>
+                        <p class="mt-2 text-gray-600">Scalable Power over Ethernet infrastructure tailored to diverse commercial environments.</p>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="bg-white p-8 rounded-xl border border-gray-200 shadow-sm text-center hover:shadow-md transition-shadow">
+                            <div class="w-14 h-14 mx-auto rounded-full bg-soteria-redTint text-soteria-red flex items-center justify-center text-2xl mb-4">
+                                <i class="fas fa-graduation-cap"></i>
+                            </div>
+                            <h3 class="text-lg font-bold text-soteria-charcoal mb-2">Schools &amp; Universities</h3>
+                            <p class="text-sm text-gray-600">Clear multi-hallway routing for complex academic campuses and high-occupancy classrooms.</p>
+                        </div>
+                        <div class="bg-white p-8 rounded-xl border border-gray-200 shadow-sm text-center hover:shadow-md transition-shadow">
+                            <div class="w-14 h-14 mx-auto rounded-full bg-soteria-redTint text-soteria-red flex items-center justify-center text-2xl mb-4">
+                                <i class="fas fa-building"></i>
+                            </div>
+                            <h3 class="text-lg font-bold text-soteria-charcoal mb-2">Commercial Offices</h3>
+                            <p class="text-sm text-gray-600">Cost-effective scale over standard Cat 6 Ethernet cabling already familiar to IT and facilities teams.</p>
+                        </div>
+                        <div class="bg-white p-8 rounded-xl border border-gray-200 shadow-sm text-center hover:shadow-md transition-shadow">
+                            <div class="w-14 h-14 mx-auto rounded-full bg-soteria-redTint text-soteria-red flex items-center justify-center text-2xl mb-4">
+                                <i class="fas fa-hammer"></i>
+                            </div>
+                            <h3 class="text-lg font-bold text-soteria-charcoal mb-2">Retrofit &amp; New Builds</h3>
+                            <p class="text-sm text-gray-600">Reuses existing smoke detector infrastructure where available; ideal for new builds or light renovations.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================== -->
+        <!-- PAGE 2: HOW IT WORKS                                     -->
+        <!-- ======================================================== -->
+        <section id="how-it-works" class="page-section hidden">
+            <!-- Page Banner -->
+            <div class="bg-soteria-charcoal text-white py-14 border-b-4 border-soteria-red">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <span class="text-soteria-red font-bold text-xs tracking-widest uppercase">System Workflow</span>
+                    <h1 class="mt-2 text-3xl sm:text-4xl font-extrabold">How Soteria Works</h1>
+                    <p class="mt-3 text-gray-300 max-w-2xl">From multi-sensor fire detection to instant PoE LED route recalculation in milliseconds.</p>
+                </div>
+            </div>
+
+            <!-- 3-Step Core Process -->
+            <div class="bg-white py-16 sm:py-20">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                        <!-- Step 1 -->
+                        <div class="bg-soteria-surface rounded-2xl p-8 border border-gray-200 relative">
+                            <div class="w-12 h-12 rounded-full bg-soteria-red text-white font-extrabold text-lg flex items-center justify-center mb-6 shadow-md">1</div>
+                            <h2 class="text-xl font-bold text-soteria-charcoal mb-3">Sensors Detect Fire</h2>
+                            <p class="text-sm text-gray-600 mb-5 leading-relaxed">
+                                Distributed sensor nodes continuously monitor three environmental indicators simultaneously:
+                            </p>
+                            <ul class="space-y-3 text-sm text-gray-700">
+                                <li class="flex items-start gap-2.5 bg-white p-3 rounded-lg border border-gray-200">
+                                    <i class="fas fa-fire-flame-curved text-soteria-red mt-0.5"></i>
+                                    <span><strong>IR Sensors:</strong> Detect heat signatures directly from flames.</span>
+                                </li>
+                                <li class="flex items-start gap-2.5 bg-white p-3 rounded-lg border border-gray-200">
+                                    <i class="fas fa-smog text-soteria-red mt-0.5"></i>
+                                    <span><strong>Smoke Sensors (<code>Smoke1-1</code>):</strong> Track airborne smoke particulates.</span>
+                                </li>
+                                <li class="flex items-start gap-2.5 bg-white p-3 rounded-lg border border-gray-200">
+                                    <i class="fas fa-droplet text-soteria-red mt-0.5"></i>
+                                    <span><strong>Temp (<code>Temp1-1</code>) &amp; Humidity (<code>Humid1-1</code>):</strong> Measure atmospheric shifts indicating fire.</span>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <!-- Step 2 -->
+                        <div class="bg-soteria-surface rounded-2xl p-8 border border-gray-200 relative">
+                            <div class="w-12 h-12 rounded-full bg-soteria-charcoal text-white font-extrabold text-lg flex items-center justify-center mb-6 shadow-md">2</div>
+                            <h2 class="text-xl font-bold text-soteria-charcoal mb-3">Soteria System Calculates Safe Routes</h2>
+                            <p class="text-sm text-gray-600 mb-5 leading-relaxed">
+                                Live telemetry travels over stable Cat 6 Ethernet to the central <strong>Raspberry Pi 5</strong> server.
+                            </p>
+                            <div class="bg-white p-5 rounded-xl border border-gray-200 space-y-3 text-sm text-gray-700">
+                                <div class="flex items-center gap-2 font-semibold text-soteria-charcoal">
+                                    <i class="fas fa-network-wired text-soteria-red"></i> Real-Time Risk Analysis
+                                </div>
+                                <p class="text-gray-600">The central brain identifies compromised rooms or hallways, marks blocked exits, and computes the shortest unblocked escape path for every zone.</p>
+                            </div>
+                        </div>
+
+                        <!-- Step 3 -->
+                        <div class="bg-soteria-surface rounded-2xl p-8 border border-gray-200 border-b-4 border-b-soteria-red relative">
+                            <div class="w-12 h-12 rounded-full bg-status-safe text-white font-extrabold text-lg flex items-center justify-center mb-6 shadow-md">3</div>
+                            <h2 class="text-xl font-bold text-soteria-charcoal mb-3">PoE Lighting Guides People Out</h2>
+                            <p class="text-sm text-gray-600 mb-5 leading-relaxed">
+                                The hub pushes instant lighting updates to modular plug-and-play fixture units throughout the building.
+                            </p>
+                            <div class="space-y-3">
+                                <div class="flex items-center justify-between bg-red-50 border border-red-200 p-3.5 rounded-lg">
+                                    <span class="text-sm font-bold text-status-danger"><i class="fas fa-ban mr-2"></i>Hazard Zones</span>
+                                    <span class="px-2.5 py-1 rounded bg-status-danger text-white text-xs font-bold">RED (Reroute)</span>
+                                </div>
+                                <div class="flex items-center justify-between bg-green-50 border border-green-200 p-3.5 rounded-lg">
+                                    <span class="text-sm font-bold text-status-safe"><i class="fas fa-person-running mr-2"></i>Clear Exits</span>
+                                    <span class="px-2.5 py-1 rounded bg-status-safe text-white text-xs font-bold">GREEN (Guide)</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Interactive Hardware Architecture & Schematic Section -->
+            <div class="bg-soteria-surface py-16 border-t border-gray-200">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
+                        <div>
+                            <span class="text-soteria-red font-bold text-xs tracking-widest uppercase">Hardware Schematics</span>
+                            <h2 class="mt-1 text-2xl sm:text-3xl font-extrabold text-soteria-charcoal">Star-Topology PoE Architecture</h2>
+                            <p class="mt-2 text-sm text-gray-600 max-w-2xl">
+                                Click any modular fixture unit below to test <strong>plug-and-play modularity</strong>—fixtures can be unplugged and reconnected instantly without disrupting the network.
+                            </p>
+                        </div>
+                        <span class="inline-flex items-center gap-2 text-xs font-semibold bg-white px-4 py-2 rounded-full border border-gray-200 text-soteria-charcoal shadow-sm">
+                            <i class="fas fa-plug text-soteria-red"></i> Interactive: Click a Fixture Node
+                        </span>
+                    </div>
+
+                    <div class="bg-white rounded-2xl border border-gray-200 shadow-lg p-4 sm:p-8 overflow-x-auto">
+                        <svg viewBox="0 0 820 350" class="w-full min-w-[640px] h-auto" xmlns="http://www.w3.org/2000/svg">
+                            <!-- Main Control Unit Box -->
+                            <rect x="240" y="15" width="340" height="92" rx="10" fill="#141414" stroke="#B8122A" stroke-width="2.5"/>
+                            <text x="410" y="38" text-anchor="middle" font-family="Inter, sans-serif" font-weight="800" font-size="13" fill="#FFFFFF">MAIN CONTROL UNIT (~$68)</text>
+                            <!-- Sub-blocks inside Main Control Unit -->
+                            <rect x="255" y="48" width="105" height="44" rx="6" fill="#262626" stroke="#52525B"/>
+                            <text x="307" y="67" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="11" fill="#FFFFFF">Raspberry Pi 5</text>
+                            <text x="307" y="82" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" fill="#A1A1AA">Central Server</text>
+
+                            <rect x="370" y="48" width="95" height="44" rx="6" fill="#262626" stroke="#52525B"/>
+                            <text x="417" y="67" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="10.5" fill="#FFFFFF">5V Power</text>
+                            <text x="417" y="82" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" fill="#A1A1AA">Supply</text>
+
+                            <rect x="475" y="48" width="90" height="44" rx="6" fill="#262626" stroke="#52525B"/>
+                            <text x="520" y="67" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="10.5" fill="#FFFFFF">Level Shifter</text>
+                            <text x="520" y="82" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" fill="#A1A1AA">Signal Logic</text>
+
+                            <!-- Ethernet Switch / Cat 6 Distribution Bus -->
+                            <line x1="410" y1="107" x2="410" y2="145" stroke="#B8122A" stroke-width="3"/>
+                            <rect x="320" y="135" width="180" height="28" rx="6" fill="#FDF2F4" stroke="#B8122A" stroke-width="1.5"/>
+                            <text x="410" y="153" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="11" fill="#B8122A">Cat 6 Ethernet / PoE Hub</text>
+
+                            <!-- Lines to 4 Fixtures -->
+                            <path id="wire-f1" d="M320 149 H105 V195" fill="none" stroke="#16A34A" stroke-width="2.5"/>
+                            <path id="wire-f2" d="M365 163 V178 H305 V195" fill="none" stroke="#16A34A" stroke-width="2.5"/>
+                            <path id="wire-f3" d="M455 163 V178 H515 V195" fill="none" stroke="#16A34A" stroke-width="2.5"/>
+                            <path id="wire-f4" d="M500 149 H715 V195" fill="none" stroke="#16A34A" stroke-width="2.5"/>
+
+                            <!-- Fixture 1: Room Fixture -->
+                            <g id="node-f1" onclick="toggleFixture('f1')" class="cursor-pointer">
+                                <rect x="20" y="195" width="170" height="135" rx="10" fill="#F9FAFB" stroke="#16A34A" stroke-width="2"/>
+                                <text x="105" y="218" text-anchor="middle" font-family="Inter, sans-serif" font-weight="800" font-size="12" fill="#141414">ROOM FIXTURE</text>
+                                <text id="status-f1" x="105" y="234" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="9.5" fill="#16A34A">&bull; CONNECTED (RJ45)</text>
+                                <rect x="35" y="246" width="140" height="16" rx="4" fill="#16A34A" opacity="0.2"/>
+                                <text x="105" y="258" text-anchor="middle" font-family="Inter, sans-serif" font-weight="600" font-size="9.5" fill="#141414">LED Strip (Red / Green)</text>
+                                <text x="105" y="280" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.5" fill="#4B5563">Temp1-1 &bull; Smoke1-1</text>
+                                <text x="105" y="295" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.5" fill="#4B5563">Humid1-1 Sensor Chain</text>
+                                <text x="105" y="317" text-anchor="middle" font-family="Inter, sans-serif" font-size="8.5" fill="#9CA3AF">Click to unplug/reconnect</text>
+                            </g>
+
+                            <!-- Fixture 2: Hallway 1 -->
+                            <g id="node-f2" onclick="toggleFixture('f2')" class="cursor-pointer">
+                                <rect x="220" y="195" width="170" height="135" rx="10" fill="#F9FAFB" stroke="#16A34A" stroke-width="2"/>
+                                <text x="305" y="218" text-anchor="middle" font-family="Inter, sans-serif" font-weight="800" font-size="12" fill="#141414">HALLWAY FIXTURE 1</text>
+                                <text id="status-f2" x="305" y="234" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="9.5" fill="#16A34A">&bull; CONNECTED (RJ45)</text>
+                                <rect x="235" y="246" width="140" height="16" rx="4" fill="#16A34A" opacity="0.2"/>
+                                <text x="305" y="258" text-anchor="middle" font-family="Inter, sans-serif" font-weight="600" font-size="9.5" fill="#141414">LED Strip (Red / Green)</text>
+                                <text x="305" y="280" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.5" fill="#4B5563">Temp1-1 &bull; Smoke1-1</text>
+                                <text x="305" y="295" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.5" fill="#4B5563">Humid1-1 Sensor Chain</text>
+                                <text x="305" y="317" text-anchor="middle" font-family="Inter, sans-serif" font-size="8.5" fill="#9CA3AF">Click to unplug/reconnect</text>
+                            </g>
+
+                            <!-- Fixture 3: Hallway 2 -->
+                            <g id="node-f3" onclick="toggleFixture('f3')" class="cursor-pointer">
+                                <rect x="430" y="195" width="170" height="135" rx="10" fill="#F9FAFB" stroke="#16A34A" stroke-width="2"/>
+                                <text x="515" y="218" text-anchor="middle" font-family="Inter, sans-serif" font-weight="800" font-size="12" fill="#141414">HALLWAY FIXTURE 2</text>
+                                <text id="status-f3" x="515" y="234" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="9.5" fill="#16A34A">&bull; CONNECTED (RJ45)</text>
+                                <rect x="445" y="246" width="140" height="16" rx="4" fill="#16A34A" opacity="0.2"/>
+                                <text x="515" y="258" text-anchor="middle" font-family="Inter, sans-serif" font-weight="600" font-size="9.5" fill="#141414">LED Strip (Red / Green)</text>
+                                <text x="515" y="280" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.5" fill="#4B5563">Temp1-1 &bull; Smoke1-1</text>
+                                <text x="515" y="295" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.5" fill="#4B5563">Humid1-1 Sensor Chain</text>
+                                <text x="515" y="317" text-anchor="middle" font-family="Inter, sans-serif" font-size="8.5" fill="#9CA3AF">Click to unplug/reconnect</text>
+                            </g>
+
+                            <!-- Fixture 4: Hallway 3 -->
+                            <g id="node-f4" onclick="toggleFixture('f4')" class="cursor-pointer">
+                                <rect x="630" y="195" width="170" height="135" rx="10" fill="#F9FAFB" stroke="#16A34A" stroke-width="2"/>
+                                <text x="715" y="218" text-anchor="middle" font-family="Inter, sans-serif" font-weight="800" font-size="12" fill="#141414">HALLWAY FIXTURE 3</text>
+                                <text id="status-f4" x="715" y="234" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="9.5" fill="#16A34A">&bull; CONNECTED (RJ45)</text>
+                                <rect x="645" y="246" width="140" height="16" rx="4" fill="#16A34A" opacity="0.2"/>
+                                <text x="715" y="258" text-anchor="middle" font-family="Inter, sans-serif" font-weight="600" font-size="9.5" fill="#141414">LED Strip (Red / Green)</text>
+                                <text x="715" y="280" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.5" fill="#4B5563">Temp1-1 &bull; Smoke1-1</text>
+                                <text x="715" y="295" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.5" fill="#4B5563">Humid1-1 Sensor Chain</text>
+                                <text x="715" y="317" text-anchor="middle" font-family="Inter, sans-serif" font-size="8.5" fill="#9CA3AF">Click to unplug/reconnect</text>
+                            </g>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================== -->
+        <!-- PAGE 3: COMPLIANCE & SPECS                               -->
+        <!-- ======================================================== -->
+        <section id="compliance" class="page-section hidden">
+            <!-- Page Banner -->
+            <div class="bg-soteria-charcoal text-white py-14 border-b-4 border-soteria-red">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <span class="text-soteria-red font-bold text-xs tracking-widest uppercase">Regulations &amp; Hardware</span>
+                    <h1 class="mt-2 text-3xl sm:text-4xl font-extrabold">Compliance, Limitations &amp; Specs</h1>
+                    <p class="mt-3 text-gray-300 max-w-2xl">Transparent engineering limitations, fire safety regulatory alignment, and complete Bill of Materials pricing.</p>
+                </div>
+            </div>
+
+            <!-- Limitations & Fire Safety Regulations -->
+            <div class="bg-white py-16 border-b border-gray-200">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="mb-10">
+                        <span class="text-soteria-red font-bold text-xs tracking-widest uppercase">Engineering Transparency</span>
+                        <h2 class="mt-1 text-2xl sm:text-3xl font-extrabold text-soteria-charcoal">Limitations &amp; Fire Safety Regulations</h2>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <!-- Visibility in Heavy Smoke -->
+                        <div class="bg-soteria-surface rounded-2xl p-8 border border-gray-200 border-l-4 border-l-soteria-red">
+                            <div class="flex items-center gap-3 mb-4">
+                                <i class="fas fa-eye-low-vision text-2xl text-soteria-red"></i>
+                                <h3 class="text-xl font-bold text-soteria-charcoal">Visibility in Heavy Smoke</h3>
+                            </div>
+                            <p class="text-sm text-gray-700 leading-relaxed mb-4">
+                                <strong>Limitation:</strong> Overhead lighting setups alone may have limited visibility during heavy smoke conditions, as smoke rises and obscures ceiling fixtures.
+                            </p>
+                            <div class="bg-white p-4 rounded-xl border border-gray-200 text-sm text-gray-800">
+                                <span class="font-bold text-status-safe"><i class="fas fa-shield-check mr-1.5"></i>Mitigation:</span>
+                                Incorporate alternate floor-level illumination to maintain clear, uninterrupted evacuation path visibility near the ground.
+                            </div>
+                        </div>
+
+                        <!-- Firebox Regulations & Non-Interference -->
+                        <div class="bg-soteria-surface rounded-2xl p-8 border border-gray-200 border-l-4 border-l-soteria-charcoal">
+                            <div class="flex items-center gap-3 mb-4">
+                                <i class="fas fa-scale-balanced text-2xl text-soteria-charcoal"></i>
+                                <h3 class="text-xl font-bold text-soteria-charcoal">Firebox Regulations &amp; Non-Interference</h3>
+                            </div>
+                            <p class="text-sm text-gray-700 leading-relaxed mb-4">
+                                <strong>Regulatory Constraint:</strong> Standard building fireboxes are locked-down life-safety technology; Soteria requires dedicated supplemental hardware that cannot interact with or interfere with certified fire safety devices.
+                            </p>
+                            <div class="bg-white p-4 rounded-xl border border-gray-200 text-sm text-gray-800">
+                                <span class="font-bold text-soteria-red"><i class="fas fa-book-open mr-1.5"></i>Compliance Path:</span>
+                                Ongoing research into Fire Safety regulations guides Soteria's development as a compliant, independent supplemental safety layer.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Hardware Components & Cost Breakdown -->
+            <div class="bg-soteria-surface py-16">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="text-center mb-12">
+                        <span class="text-soteria-red font-bold text-xs tracking-widest uppercase">Bill of Materials</span>
+                        <h2 class="mt-1 text-2xl sm:text-3xl font-extrabold text-soteria-charcoal">Hardware Components &amp; Cost Breakdown</h2>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-14">
+                        <!-- Main Control Unit Table -->
+                        <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+                            <div class="bg-soteria-charcoal text-white px-6 py-4 flex justify-between items-center">
+                                <h3 class="font-bold text-lg"><i class="fas fa-microchip text-soteria-red mr-2"></i>Main Control Unit</h3>
+                                <span class="text-sm font-mono bg-white/10 px-3 py-1 rounded-full">~$68 Total</span>
+                            </div>
+                            <div class="p-6">
+                                <table class="w-full text-sm">
+                                    <thead>
+                                        <tr class="border-b border-gray-200 text-left text-gray-500 text-xs uppercase">
+                                            <th class="pb-3">Component</th>
+                                            <th class="pb-3 text-right">Est. Cost</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-gray-100">
+                                        <tr>
+                                            <td class="py-3.5 font-medium text-soteria-charcoal">Raspberry Pi 5</td>
+                                            <td class="py-3.5 text-right font-mono font-semibold">$50.00</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="py-3.5 font-medium text-soteria-charcoal">5V Power Supply</td>
+                                            <td class="py-3.5 text-right font-mono font-semibold">$15.60</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="py-3.5 font-medium text-soteria-charcoal">Level Shifter</td>
+                                            <td class="py-3.5 text-right font-mono font-semibold">$1.50</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Per Fixture Unit Table -->
+                        <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+                            <div class="bg-soteria-red text-white px-6 py-4 flex justify-between items-center">
+                                <h3 class="font-bold text-lg"><i class="fas fa-lightbulb mr-2"></i>Per Fixture Unit</h3>
+                                <span class="text-sm font-mono bg-black/20 px-3 py-1 rounded-full">$50–$70 Core</span>
+                            </div>
+                            <div class="p-6">
+                                <table class="w-full text-sm">
+                                    <thead>
+                                        <tr class="border-b border-gray-200 text-left text-gray-500 text-xs uppercase">
+                                            <th class="pb-3">Component</th>
+                                            <th class="pb-3 text-right">Est. Cost</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-gray-100">
+                                        <tr>
+                                            <td class="py-3.5 font-medium text-soteria-charcoal">LED Strip</td>
+                                            <td class="py-3.5 text-right font-mono font-semibold">$14.95 each</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="py-3.5 font-medium text-soteria-charcoal">Female RJ45 Port</td>
+                                            <td class="py-3.5 text-right font-mono font-semibold">$5.95 each</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="py-3.5 font-medium text-soteria-charcoal">Cat 6 Cable</td>
+                                            <td class="py-3.5 text-right font-mono font-semibold">$14.00</td>
+                                        </tr>
+                                        <tr class="bg-soteria-redTint/60">
+                                            <td class="py-3.5 pl-2 font-medium text-soteria-charcoal">Optional: New Fixture Frame</td>
+                                            <td class="py-3.5 pr-2 text-right font-mono font-semibold text-soteria-red">~$110.00</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Interactive Building Cost Estimator -->
+                    <div class="bg-white rounded-2xl shadow-lg border border-gray-200 p-8 max-w-4xl mx-auto">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-gray-200">
+                            <div>
+                                <span class="text-soteria-red font-bold text-xs tracking-widest uppercase">Interactive Calculator</span>
+                                <h3 class="text-2xl font-extrabold text-soteria-charcoal mt-1">Building Hardware Cost Estimator</h3>
+                            </div>
+                            <div class="text-left sm:text-right">
+                                <div class="text-xs text-gray-500 uppercase font-semibold">Estimated Total Hardware</div>
+                                <div id="est-total" class="text-3xl font-extrabold text-soteria-red font-mono">$668</div>
+                            </div>
+                        </div>
+
+                        <div class="py-6 space-y-6">
+                            <!-- Slider -->
+                            <div>
+                                <div class="flex justify-between items-center mb-2">
+                                    <label for="fixture-slider" class="text-sm font-semibold text-soteria-charcoal">Number of Hallway &amp; Room Fixtures</label>
+                                    <span id="fixture-count-display" class="px-3 py-1 rounded-full bg-soteria-redTint text-soteria-red font-bold text-sm font-mono">10 Fixtures</span>
+                                </div>
+                                <input id="fixture-slider" type="range" min="1" max="50" value="10" oninput="updateCostEstimator()" class="soteria-slider w-full">
+                                <div class="flex justify-between text-xs text-gray-400 mt-1 font-mono">
+                                    <span>1 Fixture</span>
+                                    <span>25 Fixtures</span>
+                                    <span>50 Fixtures</span>
+                                </div>
+                            </div>
+
+                            <!-- Toggle New Fixture Frames -->
+                            <div class="flex items-center justify-between bg-soteria-surface p-4 rounded-xl border border-gray-200">
+                                <div>
+                                    <div class="font-semibold text-sm text-soteria-charcoal">Include New Fixture Frames (~$110 / fixture)</div>
+                                    <div class="text-xs text-gray-500">Uncheck if retrofitting into existing ceiling light housings.</div>
+                                </div>
+                                <label class="relative inline-flex items-center cursor-pointer">
+                                    <input type="checkbox" id="include-frames" onchange="updateCostEstimator()" class="sr-only peer">
+                                    <div class="w-12 h-6 bg-gray-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-soteria-red"></div>
+                                </label>
+                            </div>
+
+                            <!-- Breakdown Summary -->
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-center text-sm">
+                                <div class="bg-gray-50 p-3 rounded-lg border border-gray-200">
+                                    <div class="text-xs text-gray-500">Main Control Unit</div>
+                                    <div class="font-bold font-mono text-soteria-charcoal mt-1">$68</div>
+                                </div>
+                                <div class="bg-gray-50 p-3 rounded-lg border border-gray-200">
+                                    <div class="text-xs text-gray-500">Core Fixture Electronics ($60 avg)</div>
+                                    <div id="est-core" class="font-bold font-mono text-soteria-charcoal mt-1">$600</div>
+                                </div>
+                                <div class="bg-gray-50 p-3 rounded-lg border border-gray-200">
+                                    <div class="text-xs text-gray-500">Optional Frames ($110 ea)</div>
+                                    <div id="est-frames" class="font-bold font-mono text-soteria-charcoal mt-1">$0</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================== -->
+        <!-- PAGE 4: ABOUT & TEAM                                     -->
+        <!-- ======================================================== -->
+        <section id="about" class="page-section hidden">
+            <!-- Page Banner -->
+            <div class="bg-soteria-charcoal text-white py-14 border-b-4 border-soteria-red">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <span class="text-soteria-red font-bold text-xs tracking-widest uppercase">Illinois Tech &bull; IPRO 497-615</span>
+                    <h1 class="mt-2 text-3xl sm:text-4xl font-extrabold">About Soteria &amp; Our Team</h1>
+                    <p class="mt-3 text-gray-300 max-w-2xl">Interdisciplinary engineering, software architecture, and commercial fire-safety collaboration.</p>
+                </div>
+            </div>
+
+            <!-- Roles & Responsibilities -->
+            <div class="bg-white py-16 border-b border-gray-200">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="text-center mb-12">
+                        <span class="text-soteria-red font-bold text-xs tracking-widest uppercase">Team Structure</span>
+                        <h2 class="mt-1 text-2xl sm:text-3xl font-extrabold text-soteria-charcoal">Roles &amp; Responsibilities</h2>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                        <!-- Hardware -->
+                        <div class="bg-soteria-surface rounded-2xl p-8 border border-gray-200 border-t-4 border-t-soteria-red shadow-sm">
+                            <div class="w-12 h-12 rounded-xl bg-soteria-red text-white flex items-center justify-center text-xl mb-5">
+                                <i class="fas fa-screwdriver-wrench"></i>
+                            </div>
+                            <h3 class="text-xl font-bold text-soteria-charcoal mb-3">Hardware</h3>
+                            <p class="text-sm text-gray-600 leading-relaxed">
+                                Designing the star-topology hardware architecture, wiring PoE sensor chains, and assembling the modular plug-and-play prototype.
+                            </p>
+                        </div>
+
+                        <!-- Software -->
+                        <div class="bg-soteria-surface rounded-2xl p-8 border border-gray-200 border-t-4 border-t-soteria-red shadow-sm">
+                            <div class="w-12 h-12 rounded-xl bg-soteria-red text-white flex items-center justify-center text-xl mb-5">
+                                <i class="fas fa-code"></i>
+                            </div>
+                            <h3 class="text-xl font-bold text-soteria-charcoal mb-3">Software</h3>
+                            <p class="text-sm text-gray-600 leading-relaxed">
+                                Setting up the central Raspberry Pi 5 server, real-time sensor telemetry ingestion, and dynamic route-calculation logic for LED fixtures.
+                            </p>
+                        </div>
+
+                        <!-- Business & Marketing -->
+                        <div class="bg-soteria-surface rounded-2xl p-8 border border-gray-200 border-t-4 border-t-soteria-red shadow-sm">
+                            <div class="w-12 h-12 rounded-xl bg-soteria-red text-white flex items-center justify-center text-xl mb-5">
+                                <i class="fas fa-bullhorn"></i>
+                            </div>
+                            <h3 class="text-xl font-bold text-soteria-charcoal mb-3">Business &amp; Marketing</h3>
+                            <p class="text-sm text-gray-600 leading-relaxed">
+                                Designing the IPRO Board, developing Soteria branding guidelines for future teams, and leading initial discussions on fire safety regulations.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Program History -->
+            <div class="bg-soteria-surface py-16 border-b border-gray-200">
+                <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+                    <span class="text-soteria-red font-bold text-xs tracking-widest uppercase">Illinois Institute of Technology</span>
+                    <h2 class="mt-2 text-2xl sm:text-3xl font-extrabold text-soteria-charcoal">Program History</h2>
+                    <p class="mt-5 text-base text-gray-700 leading-relaxed">
+                        Established in <strong>2019</strong>, the program was created to provide students with interdisciplinary, hands-on learning experiences. By bringing together students from diverse academic backgrounds and areas of expertise, it fosters teamwork, creative planning, and real-world problem solving. Today, Illinois Tech IPRO 497-615 continues to connect classroom knowledge with practical engineering and professional development.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Special Thanks & Industry Advisors -->
+            <div class="bg-white py-16">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="text-center mb-12">
+                        <span class="text-soteria-red font-bold text-xs tracking-widest uppercase">Advisor Network</span>
+                        <h2 class="mt-1 text-2xl sm:text-3xl font-extrabold text-soteria-charcoal">Special Thanks &amp; Industry Advisors</h2>
+                        <p class="mt-2 text-sm text-gray-600">We gratefully acknowledge the commercial security and fire-safety leaders guiding our project.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <div class="bg-soteria-surface p-6 rounded-xl border border-gray-200 flex items-start gap-4">
+                            <div class="w-11 h-11 rounded-full bg-soteria-redTint text-soteria-red flex items-center justify-center flex-shrink-0 font-bold">JH</div>
+                            <div>
+                                <h3 class="font-bold text-soteria-charcoal">Jack Harris</h3>
+                                <p class="text-xs text-gray-600 mt-1">Managing Partner @ <strong>Blue Line Security Solutions</strong></p>
+                            </div>
+                        </div>
+
+                        <div class="bg-soteria-surface p-6 rounded-xl border border-gray-200 flex items-start gap-4">
+                            <div class="w-11 h-11 rounded-full bg-soteria-redTint text-soteria-red flex items-center justify-center flex-shrink-0 font-bold">HL</div>
+                            <div>
+                                <h3 class="font-bold text-soteria-charcoal">Handel Lindow &amp; Robert Waters</h3>
+                                <p class="text-xs text-gray-600 mt-1">Security Sales Consultants @ <strong>SMG Security Holdings LLC.</strong></p>
+                            </div>
+                        </div>
+
+                        <div class="bg-soteria-surface p-6 rounded-xl border border-gray-200 flex items-start gap-4">
+                            <div class="w-11 h-11 rounded-full bg-soteria-redTint text-soteria-red flex items-center justify-center flex-shrink-0 font-bold">DM</div>
+                            <div>
+                                <h3 class="font-bold text-soteria-charcoal">Daniel McGinnis</h3>
+                                <p class="text-xs text-gray-600 mt-1">Business Development Manager @ <strong>Kidde Commercial</strong></p>
+                            </div>
+                        </div>
+
+                        <div class="bg-soteria-surface p-6 rounded-xl border border-gray-200 flex items-start gap-4">
+                            <div class="w-11 h-11 rounded-full bg-soteria-redTint text-soteria-red flex items-center justify-center flex-shrink-0 font-bold">EH</div>
+                            <div>
+                                <h3 class="font-bold text-soteria-charcoal">Erik Hoffer</h3>
+                                <p class="text-xs text-gray-600 mt-1">Executive Director @ <strong>Northern Illinois Fire Sprinkler Advisory Board</strong></p>
+                            </div>
+                        </div>
+
+                        <div class="bg-soteria-surface p-6 rounded-xl border border-gray-200 flex items-start gap-4">
+                            <div class="w-11 h-11 rounded-full bg-soteria-redTint text-soteria-red flex items-center justify-center flex-shrink-0 font-bold">AT</div>
+                            <div>
+                                <h3 class="font-bold text-soteria-charcoal">Alicia Tracy</h3>
+                                <p class="text-xs text-gray-600 mt-1">Technical Sales Engineer @ <strong>Autocall</strong></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================== -->
+        <!-- PAGE 5: CONTACT US                                       -->
+        <!-- ======================================================== -->
+        <section id="contact" class="page-section hidden bg-soteria-surface py-16 sm:py-20">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="bg-white rounded-2xl shadow-xl border border-gray-200 overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+                    <!-- Left Column: Project Info & Demo Checklist -->
+                    <div class="lg:col-span-5 bg-soteria-charcoal text-white p-8 sm:p-10 flex flex-col justify-between">
+                        <div>
+                            <span class="text-soteria-red font-bold text-xs tracking-widest uppercase">Get in Touch</span>
+                            <h1 class="mt-2 text-3xl font-extrabold">Partner with Soteria</h1>
+                            <p class="mt-3 text-sm text-gray-300 leading-relaxed">
+                                Request a live demonstration of our PoE fire evacuation prototype or connect with our IPRO team for technical specifications.
+                            </p>
+
+                            <div class="mt-8 space-y-4 text-sm">
+                                <div class="flex items-center gap-3">
+                                    <i class="fas fa-university text-soteria-red w-5"></i>
+                                    <span>Illinois Tech &bull; IPRO 497-615</span>
+                                </div>
+                                <div class="flex items-center gap-3">
+                                    <i class="fas fa-network-wired text-soteria-red w-5"></i>
+                                    <span>Power Over Ethernet – Fall 2026</span>
+                                </div>
+                                <div class="flex items-center gap-3">
+                                    <i class="fas fa-location-dot text-soteria-red w-5"></i>
+                                    <span>Chicago, IL</span>
+                                </div>
+                            </div>
+
+                            <div class="mt-10 pt-8 border-t border-gray-800">
+                                <h2 class="text-xs font-bold uppercase tracking-wider text-gray-400 mb-4">What a Demo Includes</h2>
+                                <ul class="space-y-3 text-sm text-gray-200">
+                                    <li class="flex items-start gap-2.5">
+                                        <i class="fas fa-check-circle text-soteria-red mt-0.5"></i>
+                                        <span>Live 4-fixture PoE routing demonstration</span>
+                                    </li>
+                                    <li class="flex items-start gap-2.5">
+                                        <i class="fas fa-check-circle text-soteria-red mt-0.5"></i>
+                                        <span>Raspberry Pi 5 telemetry &amp; sensor walkthrough</span>
+                                    </li>
+                                    <li class="flex items-start gap-2.5">
+                                        <i class="fas fa-check-circle text-soteria-red mt-0.5"></i>
+                                        <span>Custom building retrofit cost estimate</span>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Column: Functional Contact Form -->
+                    <div class="lg:col-span-7 p-8 sm:p-10">
+                        <h2 class="text-2xl font-bold text-soteria-charcoal mb-6">Request a Demo or Technical Brief</h2>
+                        <form id="contact-form" onsubmit="handleContactSubmit(event)" class="space-y-5">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                                <div>
+                                    <label for="c-name" class="block text-sm font-semibold text-gray-700 mb-1.5">Full Name</label>
+                                    <input type="text" id="c-name" required placeholder="Jane Doe" class="w-full px-4 py-3 rounded-lg border border-gray-300 bg-soteria-surface focus:bg-white focus:outline-none focus:ring-2 focus:ring-soteria-red text-sm">
+                                </div>
+                                <div>
+                                    <label for="c-email" class="block text-sm font-semibold text-gray-700 mb-1.5">Work Email</label>
+                                    <input type="email" id="c-email" required placeholder="name@organization.com" class="w-full px-4 py-3 rounded-lg border border-gray-300 bg-soteria-surface focus:bg-white focus:outline-none focus:ring-2 focus:ring-soteria-red text-sm">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label for="c-building" class="block text-sm font-semibold text-gray-700 mb-1.5">Building Type</label>
+                                <select id="c-building" class="w-full px-4 py-3 rounded-lg border border-gray-300 bg-soteria-surface focus:bg-white focus:outline-none focus:ring-2 focus:ring-soteria-red text-sm">
+                                    <option>School / University Campus</option>
+                                    <option>Commercial Office Building</option>
+                                    <option>New Construction Project</option>
+                                    <option>Light Renovation / Retrofit</option>
+                                    <option>Fire Safety / Industry Partner</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label for="c-message" class="block text-sm font-semibold text-gray-700 mb-1.5">Question or Concern</label>
+                                <textarea id="c-message" rows="4" required placeholder="Tell us about your facility or request a live prototype demo..." class="w-full px-4 py-3 rounded-lg border border-gray-300 bg-soteria-surface focus:bg-white focus:outline-none focus:ring-2 focus:ring-soteria-red text-sm"></textarea>
+                            </div>
+
+                            <button type="submit" id="c-submit-btn" class="w-full py-4 rounded-lg bg-soteria-red hover:bg-soteria-redHover text-white font-bold text-sm uppercase tracking-wider shadow-md transition-colors">
+                                SUBMIT
+                            </button>
+                        </form>
+
+                        <!-- Client-Side Confirmation Banner -->
+                        <div id="contact-confirmation" class="hidden mt-6 p-4 rounded-xl bg-green-50 border border-green-200 text-green-800 text-sm flex items-start gap-3">
+                            <i class="fas fa-check-circle text-status-safe text-lg mt-0.5"></i>
+                            <div>
+                                <strong class="block font-bold">Inquiry Received!</strong>
+                                Thank you for contacting Soteria. Our Illinois Tech IPRO 497-615 team will review your message and follow up shortly.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="bg-soteria-charcoal text-gray-400 border-t-4 border-soteria-red">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 items-center">
+                <!-- White/Crimson Soteria Logo -->
+                <div>
+                    <svg class="h-11 w-auto" viewBox="0 0 235 58" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M40 12H16V29H36V46H12" stroke="#B8122A" stroke-width="5.5" stroke-linecap="square" stroke-linejoin="miter"/>
+                        <path d="M36 6L44 12L36 18" fill="#B8122A"/>
+                        <path d="M16 40L6 46L16 52" fill="#B8122A"/>
+                        <text x="54" y="32" font-family="Inter, sans-serif" font-weight="800" font-size="28" letter-spacing="1.8" fill="#FFFFFF">SOTERIA</text>
+                        <text x="55" y="48" font-family="Inter, sans-serif" font-weight="600" font-size="9.5" letter-spacing="2.4" fill="#A1A1AA">LIGHTING THE WAY OUT</text>
+                    </svg>
+                    <p class="mt-3 text-xs text-gray-500">Illinois Tech IPRO 497-615 &bull; Power Over Ethernet – Fall 2026</p>
+                </div>
+
+                <!-- Quick Links -->
+                <div class="flex flex-wrap gap-x-6 gap-y-2 md:justify-center text-sm">
+                    <button onclick="navigate('home')" class="hover:text-white transition-colors">Home</button>
+                    <button onclick="navigate('how-it-works')" class="hover:text-white transition-colors">How It Works</button>
+                    <button onclick="navigate('compliance')" class="hover:text-white transition-colors">Compliance &amp; Specs</button>
+                    <button onclick="navigate('about')" class="hover:text-white transition-colors">About &amp; Team</button>
+                    <button onclick="navigate('contact')" class="hover:text-white transition-colors">Contact Us</button>
+                </div>
+
+                <!-- Copyright -->
+                <div class="md:text-right text-xs text-gray-500">
+                    <p class="text-gray-300 font-medium">&copy; 2026 Soteria — Lighting the Way Out</p>
+                    <p class="mt-1">Chicago, Illinois</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==================== ADT-STYLE FLOATING QUICK-HELP WIDGET ==================== -->
+    <div class="fixed bottom-5 right-5 z-50">
+        <!-- Popover Panel -->
+        <div id="help-panel" class="hidden mb-3 w-72 bg-white rounded-2xl shadow-2xl border border-gray-200 overflow-hidden">
+            <div class="bg-soteria-charcoal text-white px-4 py-3 flex justify-between items-center">
+                <span class="text-xs font-bold uppercase tracking-wider"><i class="fas fa-headset text-soteria-red mr-1.5"></i>Soteria Quick Help</span>
+                <button onclick="toggleHelpWidget()" class="text-gray-400 hover:text-white"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="p-4 space-y-2 text-sm">
+                <p class="text-xs text-gray-600 mb-2">How can we help you explore Soteria today?</p>
+                <button onclick="navigate('home'); toggleHelpWidget();" class="w-full text-left px-3 py-2 rounded-lg bg-soteria-surface hover:bg-soteria-redTint hover:text-soteria-red font-medium text-xs transition-colors">
+                    <i class="fas fa-play-circle mr-2 text-soteria-red"></i>Try the Live PoE Simulator
+                </button>
+                <button onclick="navigate('compliance'); toggleHelpWidget();" class="w-full text-left px-3 py-2 rounded-lg bg-soteria-surface hover:bg-soteria-redTint hover:text-soteria-red font-medium text-xs transition-colors">
+                    <i class="fas fa-calculator mr-2 text-soteria-red"></i>Estimate Building Hardware Cost
+                </button>
+                <button onclick="navigate('contact'); toggleHelpWidget();" class="w-full text-left px-3 py-2 rounded-lg bg-soteria-surface hover:bg-soteria-redTint hover:text-soteria-red font-medium text-xs transition-colors">
+                    <i class="fas fa-envelope mr-2 text-soteria-red"></i>Request a Demo from IPRO Team
+                </button>
+            </div>
+        </div>
+
+        <!-- Floating Trigger Pill -->
+        <button onclick="toggleHelpWidget()" class="flex items-center gap-2.5 bg-white hover:bg-soteria-surface text-soteria-charcoal border border-gray-300 shadow-lg rounded-full px-4 py-3 text-xs font-semibold transition-all">
+            <span class="w-7 h-7 rounded-full bg-soteria-red text-white flex items-center justify-center">
+                <i class="fas fa-comment-dots"></i>
+            </span>
+            <span class="hidden sm:inline">Help me explore Soteria...</span>
+        </button>
+    </div>
+
+    <!-- ==================== JAVASCRIPT LOGIC ==================== -->
+    <script>
+        /**
+         * Single-Page Tab/Page Navigation
+         * Switches visible section, updates active nav indicators, and scrolls smoothly to top.
+         */
+        function navigate(pageId, isMobile = false) {
+            // Hide all pages
+            document.querySelectorAll('.page-section').forEach(sec => {
+                sec.classList.add('hidden');
+            });
+
+            // Show selected page
+            const target = document.getElementById(pageId);
+            if (target) {
+                target.classList.remove('hidden');
+            }
+
+            // Update desktop active nav styling
+            document.querySelectorAll('#desktop-menu .nav-link').forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.getAttribute('data-page') === pageId) {
+                    btn.classList.add('active');
+                }
+            });
+
+            // Update mobile active nav styling
+            document.querySelectorAll('.mobile-nav-link').forEach(btn => {
+                btn.classList.remove('text-soteria-red', 'bg-soteria-redTint', 'font-semibold');
+                btn.classList.add('text-gray-700', 'font-medium');
+                if (btn.getAttribute('data-mobile-page') === pageId) {
+                    btn.classList.add('text-soteria-red', 'bg-soteria-redTint', 'font-semibold');
+                    btn.classList.remove('text-gray-700', 'font-medium');
+                }
+            });
+
+            if (isMobile) {
+                document.getElementById('mobile-menu').classList.add('hidden');
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Mobile hamburger toggle
+        document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+            document.getElementById('mobile-menu').classList.toggle('hidden');
+        });
+
+        /**
+         * Interactive PoE Evacuation Simulator (Page 1 Hero)
+         */
+        function setSimMode(mode) {
+            const badge = document.getElementById('sim-badge');
+            const routeMsg = document.getElementById('sim-route-msg');
+            const telTemp = document.getElementById('tel-temp');
+            const telSmoke = document.getElementById('tel-smoke');
+            const telHumid = document.getElementById('tel-humid');
+
+            const ledH1 = document.getElementById('led-h1');
+            const ledH2 = document.getElementById('led-h2');
+            const ledH3 = document.getElementById('led-h3');
+            const arrowH1 = document.getElementById('arrow-h1');
+            const arrowH2 = document.getElementById('arrow-h2');
+            const arrowH3 = document.getElementById('arrow-h3');
+
+            const exitWest = document.getElementById('exit-west-box');
+            const exitEast = document.getElementById('exit-east-box');
+            const roomABox = document.getElementById('fp-roomA');
+            const hazRoomA = document.getElementById('fp-hazard-roomA');
+            const hazHallB = document.getElementById('fp-hazard-hallB');
+
+            // Reset button active states
+            document.querySelectorAll('.sim-btn').forEach(btn => {
+                btn.className = 'sim-btn flex-1 min-w-[110px] px-3 py-2.5 rounded-lg text-xs font-semibold border transition-all bg-white text-gray-700 border-gray-300 hover:border-soteria-red hover:text-soteria-red';
+            });
+
+            // Helper to set LED color
+            const setLed = (el, color) => {
+                el.setAttribute('fill', color === 'red' ? '#DC2626' : '#16A34A');
+                el.setAttribute('class', color === 'red' ? 'led-glow-red' : 'led-glow-green');
+            };
+
+            // Reset hazards
+            hazRoomA.classList.add('hidden');
+            hazHallB.classList.add('hidden');
+            roomABox.setAttribute('fill', '#F3F4F6');
+
+            if (mode === 'normal') {
+                document.getElementById('btn-sim-normal').className = 'sim-btn flex-1 min-w-[110px] px-3 py-2.5 rounded-lg text-xs font-semibold border transition-all bg-soteria-charcoal text-white border-soteria-charcoal';
+                badge.textContent = 'NORMAL STANDBY';
+                badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-green-600/20 text-green-400 border border-green-500/40';
+                routeMsg.textContent = 'All exits clear — standard illumination';
+                routeMsg.className = 'font-semibold text-status-safe';
+
+                telTemp.textContent = '72°F (OK)';
+                telTemp.className = 'font-bold text-soteria-charcoal mt-0.5';
+                telSmoke.textContent = '12 ppm (OK)';
+                telSmoke.className = 'font-bold text-soteria-charcoal mt-0.5';
+                telHumid.textContent = '44% RH';
+                telHumid.className = 'font-bold text-soteria-charcoal mt-0.5';
+
+                setLed(ledH1, 'green'); setLed(ledH2, 'green'); setLed(ledH3, 'green');
+                arrowH1.textContent = '← EXIT';
+                arrowH2.textContent = '← →';
+                arrowH3.textContent = 'EXIT →';
+                exitWest.setAttribute('fill', '#16A34A');
+                exitEast.setAttribute('fill', '#16A34A');
+            } else if (mode === 'roomA') {
+                document.getElementById('btn-sim-roomA').className = 'sim-btn flex-1 min-w-[130px] px-3 py-2.5 rounded-lg text-xs font-semibold border transition-all bg-soteria-red text-white border-soteria-red';
+                badge.textContent = 'ALERT: FIRE IN ROOM A';
+                badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-red-600/30 text-red-300 border border-red-500/60';
+                routeMsg.textContent = 'West Exit blocked — rerouting all occupants EAST →';
+                routeMsg.className = 'font-semibold text-status-danger';
+
+                telTemp.textContent = '148°F (HIGH)';
+                telTemp.className = 'font-bold text-status-danger mt-0.5';
+                telSmoke.textContent = '210 ppm (ALERT)';
+                telSmoke.className = 'font-bold text-status-danger mt-0.5';
+                telHumid.textContent = '21% RH (DROP)';
+                telHumid.className = 'font-bold text-status-danger mt-0.5';
+
+                roomABox.setAttribute('fill', '#FEE2E2');
+                hazRoomA.classList.remove('hidden');
+
+                setLed(ledH1, 'red'); setLed(ledH2, 'green'); setLed(ledH3, 'green');
+                arrowH1.textContent = 'BLOCKED';
+                arrowH2.textContent = 'REROUTE →';
+                arrowH3.textContent = 'EXIT EAST →';
+                exitWest.setAttribute('fill', '#DC2626');
+                exitEast.setAttribute('fill', '#16A34A');
+            } else if (mode === 'hallB') {
+                document.getElementById('btn-sim-hallB').className = 'sim-btn flex-1 min-w-[140px] px-3 py-2.5 rounded-lg text-xs font-semibold border transition-all bg-soteria-red text-white border-soteria-red';
+                badge.textContent = 'ALERT: SMOKE IN HALLWAY 2';
+                badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-red-600/30 text-red-300 border border-red-500/60';
+                routeMsg.textContent = 'Center corridor blocked — split evacuation West & East';
+                routeMsg.className = 'font-semibold text-status-danger';
+
+                telTemp.textContent = '94°F (ELEV)';
+                telTemp.className = 'font-bold text-amber-600 mt-0.5';
+                telSmoke.textContent = '340 ppm (CRIT)';
+                telSmoke.className = 'font-bold text-status-danger mt-0.5';
+                telHumid.textContent = '31% RH';
+                telHumid.className = 'font-bold text-soteria-charcoal mt-0.5';
+
+                hazHallB.classList.remove('hidden');
+
+                setLed(ledH1, 'green'); setLed(ledH2, 'red'); setLed(ledH3, 'green');
+                arrowH1.textContent = '← EXIT WEST';
+                arrowH2.textContent = 'HAZARD';
+                arrowH3.textContent = 'EXIT EAST →';
+                exitWest.setAttribute('fill', '#16A34A');
+                exitEast.setAttribute('fill', '#16A34A');
+            }
+        }
+
+        /**
+         * Interactive Plug-and-Play Fixture Toggle (Page 2 Schematic)
+         */
+        const fixtureStates = { f1: true, f2: true, f3: true, f4: true };
+        function toggleFixture(id) {
+            fixtureStates[id] = !fixtureStates[id];
+            const isConnected = fixtureStates[id];
+            const wire = document.getElementById(`wire-${id}`);
+            const statusText = document.getElementById(`status-${id}`);
+            const nodeRect = document.querySelector(`#node-${id} rect`);
+
+            if (isConnected) {
+                wire.setAttribute('stroke', '#16A34A');
+                wire.removeAttribute('stroke-dasharray');
+                nodeRect.setAttribute('stroke', '#16A34A');
+                statusText.textContent = '• CONNECTED (RJ45)';
+                statusText.setAttribute('fill', '#16A34A');
+            } else {
+                wire.setAttribute('stroke', '#9CA3AF');
+                wire.setAttribute('stroke-dasharray', '6 4');
+                nodeRect.setAttribute('stroke', '#9CA3AF');
+                statusText.textContent = '○ UNPLUGGED (SAFE)';
+                statusText.setAttribute('fill', '#6B7280');
+            }
+        }
+
+        /**
+         * Interactive Building Hardware Cost Estimator (Page 3)
+         */
+        function updateCostEstimator() {
+            const count = parseInt(document.getElementById('fixture-slider').value, 10);
+            const includeFrames = document.getElementById('include-frames').checked;
+
+            const hubCost = 68;
+            const corePerFixture = 60; // Midpoint of $50-$70 core electronics
+            const framePerFixture = 110;
+
+            const coreTotal = count * corePerFixture;
+            const framesTotal = includeFrames ? count * framePerFixture : 0;
+            const grandTotal = hubCost + coreTotal + framesTotal;
+
+            document.getElementById('fixture-count-display').textContent = `${count} Fixture${count > 1 ? 's' : ''}`;
+            document.getElementById('est-core').textContent = `$${coreTotal.toLocaleString()}`;
+            document.getElementById('est-frames').textContent = `$${framesTotal.toLocaleString()}`;
+            document.getElementById('est-total').textContent = `$${grandTotal.toLocaleString()}`;
+        }
+
+        /**
+         * Contact Form Client-Side Handler (Page 5)
+         */
+        function handleContactSubmit(event) {
+            event.preventDefault();
+            const btn = document.getElementById('c-submit-btn');
+            const confirmation = document.getElementById('contact-confirmation');
+
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> Submitting...';
+
+            setTimeout(() => {
+                document.getElementById('contact-form').reset();
+                btn.disabled = false;
+                btn.textContent = 'SUBMIT';
+                confirmation.classList.remove('hidden');
+            }, 600);
+        }
+
+        /**
+         * Floating Quick-Help Widget Toggle
+         */
+        function toggleHelpWidget() {
+            document.getElementById('help-panel').classList.toggle('hidden');
+        }
+
+        // Initialize defaults on load
+        updateCostEstimator();
+    </script>
+</body>
+</html>
